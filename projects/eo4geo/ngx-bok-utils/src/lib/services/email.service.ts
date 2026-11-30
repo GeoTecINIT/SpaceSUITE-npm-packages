@@ -1,7 +1,7 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Auth } from '@angular/fire/auth';
-import { from, Observable, of, switchMap, take, throwError } from 'rxjs';
+import { from, Observable, of, switchMap, take, throwError, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { OrganizationService } from './organization.service';
 import { UserService } from './user.service';
@@ -22,6 +22,20 @@ export class EmailService {
     return this.organizationService.getOrganizationInfo(orgId).pipe(
       take(1),
       switchMap((organization: {_id: string, name: string, description: string, email: string, isAdmin: boolean, isPublic: boolean}) => {
+        return this.organizationService.getOrganizationUsers(orgId).pipe(
+          take(1),
+          map(users => {
+            const result: {_id: string, name: string, description: string, email: string, isAdmin: boolean, isPublic: boolean, adminEmails: string[]} = {
+              ...organization,
+              adminEmails: users
+                .filter(user => user.isAdmin)
+                .map(user => user.email)
+            };
+            return result;
+          })
+        );
+      }),
+      switchMap((organization: {_id: string, name: string, description: string, email: string, isAdmin: boolean, isPublic: boolean, adminEmails: string[]}) => {
         const html = `<p>Dear ${organization.name} Administrators,<br><br>
         A new user has requested to join the ${organization.name} organization.<br> 
         You can approve or reject the request from the organization's administrator dashboard, which is accessible from the SpaceSUITE applications.<br><br>
@@ -31,7 +45,7 @@ export class EmailService {
         const body = 
         { 
           'subject': `SpaceSUITE - New request to join ${organization.name}`,
-          'emailReceivers': [organization.email],
+          'emailReceivers': organization.adminEmails,
           'html': html
         };
 

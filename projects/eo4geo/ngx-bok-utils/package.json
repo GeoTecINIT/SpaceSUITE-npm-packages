@@ -1,6 +1,6 @@
 {
   "name": "@eo4geo/ngx-bok-utils",
-  "version": "1.10.7",
+  "version": "1.10.8",
   "author": "Marc Pardo Fernández",
   "license": "MIT",
   "peerDependencies": {
