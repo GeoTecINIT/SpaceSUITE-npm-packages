@@ -146,7 +146,7 @@ export class HeaderComponent {
       this.logged = logged;
       this.nameInitial = nameInitial;
       if (this.logged) this.buttonItems = this.items.concat(this.userItems);
-      else {
+      else if (this.login) {
         this.buttonItems = this.items.concat(this.unregisteredUserItems);
       }
     });
